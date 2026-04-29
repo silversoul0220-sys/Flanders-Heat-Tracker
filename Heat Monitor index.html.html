@@ -1,0 +1,1092 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Flanders Heat Monitor V2</title>
+
+  <style>
+    :root{
+      --bg:#0b0f14;
+      --panel:#0f1620;
+      --panel2:#0c121b;
+      --border:#1d2a3a;
+      --text:#d9e3f0;
+      --muted:#7e93aa;
+      --green:#25d366;
+      --amber:#ffb020;
+      --red:#ff4d4d;
+      --cyan:#3dd6ff;
+      --shadow: 0 0 18px rgba(0,0,0,0.65);
+      --radius:14px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    body{
+      margin:0;
+      font-family: var(--mono);
+      background: linear-gradient(180deg, #05080d, #0b0f14);
+      color:var(--text);
+      padding:18px;
+    }
+
+    h1{
+      margin:0 0 10px 0;
+      font-size:18px;
+      letter-spacing:0.5px;
+    }
+
+    .sub{
+      margin:0 0 16px 0;
+      font-size:12px;
+      color:var(--muted);
+    }
+
+    .container{
+      max-width:900px;
+      margin:0 auto;
+    }
+
+    .panel{
+      background: linear-gradient(180deg, var(--panel), var(--panel2));
+      border:1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding:14px;
+      margin-bottom:14px;
+    }
+
+    .row{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+
+    .field{
+      flex:1;
+      min-width:140px;
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+    }
+
+    label{
+      font-size:11px;
+      color:var(--muted);
+    }
+
+    input, select, textarea{
+      background:#070c12;
+      border:1px solid var(--border);
+      border-radius:10px;
+      padding:10px 10px;
+      color:var(--text);
+      font-family: var(--mono);
+      font-size:14px;
+      outline:none;
+    }
+
+    textarea{
+      min-height:120px;
+      resize:none;
+    }
+
+    input:focus, select:focus, textarea:focus{
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 2px rgba(61,214,255,0.15);
+    }
+
+    .cards{
+      display:grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap:10px;
+      margin-top:12px;
+    }
+
+    .card{
+      background:#070c12;
+      border:1px solid var(--border);
+      border-radius: var(--radius);
+      padding:12px;
+    }
+
+    .card .title{
+      font-size:11px;
+      color:var(--muted);
+      margin-bottom:6px;
+    }
+
+    .card .val{
+      font-size:18px;
+      font-weight:700;
+      letter-spacing:0.3px;
+    }
+
+    .val.green{ color: var(--green); }
+    .val.amber{ color: var(--amber); }
+    .val.red{ color: var(--red); }
+    .val.cyan{ color: var(--cyan); }
+
+    .gaugeWrap{
+      margin-top:14px;
+    }
+
+    .gaugeTitle{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      font-size:11px;
+      color:var(--muted);
+      margin-bottom:8px;
+    }
+
+    .gaugeBar{
+      width:100%;
+      height:14px;
+      background:#05080d;
+      border:1px solid var(--border);
+      border-radius:999px;
+      overflow:hidden;
+    }
+
+    .fill{
+      height:100%;
+      width:0%;
+      transition: width 0.25s ease;
+      background: var(--green);
+    }
+
+    .alert{
+      margin-top:10px;
+      padding:10px;
+      border-radius:12px;
+      border:1px solid var(--border);
+      font-size:12px;
+      line-height:1.4;
+      display:none;
+    }
+
+    .alert.warn{
+      display:block;
+      border-color: rgba(255,176,32,0.5);
+      background: rgba(255,176,32,0.08);
+      color: var(--amber);
+    }
+
+    .alert.danger{
+      display:block;
+      border-color: rgba(255,77,77,0.5);
+      background: rgba(255,77,77,0.08);
+      color: var(--red);
+    }
+
+    .btnRow{
+      display:flex;
+      gap:10px;
+      margin-top:10px;
+      flex-wrap:wrap;
+    }
+
+    button{
+      flex:1;
+      background:#0b1420;
+      border:1px solid var(--border);
+      border-radius:12px;
+      padding:12px;
+      color:var(--text);
+      font-family: var(--mono);
+      font-size:13px;
+      cursor:pointer;
+      transition: all 0.15s ease;
+      min-width:150px;
+    }
+
+    button:hover{
+      border-color: var(--cyan);
+      transform: translateY(-1px);
+    }
+
+    button.primary{
+      background: rgba(61,214,255,0.12);
+      border-color: rgba(61,214,255,0.35);
+    }
+
+    button.danger{
+      background: rgba(255,77,77,0.12);
+      border-color: rgba(255,77,77,0.35);
+    }
+
+    button.good{
+      background: rgba(37,211,102,0.12);
+      border-color: rgba(37,211,102,0.35);
+    }
+
+    table{
+      width:100%;
+      border-collapse: collapse;
+      font-size:12px;
+      margin-top:10px;
+    }
+
+    th, td{
+      padding:10px 8px;
+      border-bottom:1px solid rgba(29,42,58,0.8);
+      text-align:left;
+      vertical-align:middle;
+    }
+
+    th{
+      font-size:11px;
+      color:var(--muted);
+      font-weight:600;
+      text-transform: uppercase;
+      letter-spacing:0.5px;
+    }
+
+    .pill{
+      padding:4px 8px;
+      border-radius:999px;
+      font-size:11px;
+      border:1px solid var(--border);
+      display:inline-block;
+      white-space:nowrap;
+    }
+
+    .pill.green{ color: var(--green); border-color: rgba(37,211,102,0.35); background: rgba(37,211,102,0.08); }
+    .pill.amber{ color: var(--amber); border-color: rgba(255,176,32,0.35); background: rgba(255,176,32,0.08); }
+    .pill.red{ color: var(--red); border-color: rgba(255,77,77,0.35); background: rgba(255,77,77,0.08); }
+    .pill.cyan{ color: var(--cyan); border-color: rgba(61,214,255,0.35); background: rgba(61,214,255,0.08); }
+
+    .rules{
+      font-size:12px;
+      color:var(--muted);
+      line-height:1.55;
+    }
+
+    .rules strong{
+      color: var(--text);
+    }
+
+    .tiny{
+      font-size:11px;
+      color: var(--muted);
+      margin-top:6px;
+    }
+
+    .sectionTitle{
+      font-size:14px;
+      margin:0 0 10px 0;
+    }
+
+    @media (max-width:800px){
+      .cards{
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width:520px){
+      .cards{
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+<div class="container">
+
+  <h1>📊 FLANDERS PORTFOLIO HEAT MONITOR V2</h1>
+  <p class="sub">
+    Tier-based heat caps · Position sizing calculator · CSV export/import · Profit tracking · Trailing stops · Live price fetch
+  </p>
+
+  <!-- SETTINGS -->
+  <div class="panel">
+    <div class="row">
+      <div class="field">
+        <label>Portfolio Value ($)</label>
+        <input id="portfolio" type="number" step="0.01"/>
+      </div>
+
+      <div class="field">
+        <label>Market Tier (1–7)</label>
+        <select id="tier">
+          <option value="1">Tier 1 — Maximum Edge</option>
+          <option value="2">Tier 2 — High Edge</option>
+          <option value="3">Tier 3 — Early Turn</option>
+          <option value="4">Tier 4 — Good Bull</option>
+          <option value="5">Tier 5 — Caution</option>
+          <option value="6">Tier 6 — Danger</option>
+          <option value="7">Tier 7 — Stop New Longs</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Max Concurrent Positions</label>
+        <select id="maxPosOverride">
+          <option value="auto">Auto (Flanders)</option>
+          <option value="2">2</option>
+          <option value="3">3</option>
+          <option value="4">4</option>
+          <option value="5">5</option>
+          <option value="6">6</option>
+          <option value="8">8</option>
+          <option value="10">10</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="cards">
+      <div class="card">
+        <div class="title">Max Risk / Trade</div>
+        <div id="maxRiskTrade" class="val cyan">$0</div>
+      </div>
+
+      <div class="card">
+        <div class="title">Max Heat Cap</div>
+        <div id="heatCap" class="val cyan">$0</div>
+      </div>
+
+      <div class="card">
+        <div class="title">Current Open Heat</div>
+        <div id="openHeat" class="val green">$0</div>
+      </div>
+
+      <div class="card">
+        <div class="title">Remaining Heat</div>
+        <div id="remainingHeat" class="val green">$0</div>
+      </div>
+    </div>
+
+    <div class="gaugeWrap">
+      <div class="gaugeTitle">
+        <span>Heat Gauge</span>
+        <span id="gaugePct">0%</span>
+      </div>
+
+      <div class="gaugeBar">
+        <div id="gaugeFill" class="fill"></div>
+      </div>
+
+      <div id="heatAlert" class="alert"></div>
+    </div>
+
+    <div class="tiny">
+      Heat = sum of all open risk (Entry - Stop) × Shares.
+    </div>
+  </div>
+
+  <!-- POSITION SIZING CALCULATOR -->
+  <div class="panel">
+    <h1 class="sectionTitle">🧮 Auto Position Sizing Calculator</h1>
+
+    <div class="row">
+      <div class="field">
+        <label>Ticker (optional)</label>
+        <input id="calcTicker" type="text" placeholder="NVDA"/>
+      </div>
+
+      <div class="field">
+        <label>Entry Price</label>
+        <input id="calcEntry" type="number" step="0.01" placeholder="100"/>
+      </div>
+
+      <div class="field">
+        <label>Stop Price</label>
+        <input id="calcStop" type="number" step="0.01" placeholder="95"/>
+      </div>
+
+      <div class="field">
+        <label>Risk % (Override)</label>
+        <input id="calcRiskPct" type="number" step="0.01" placeholder="Leave blank = Tier default"/>
+      </div>
+    </div>
+
+    <div class="btnRow">
+      <button class="primary" onclick="calcShares()">CALCULATE SHARES</button>
+      <button onclick="copyCalcToAdd()">COPY TO ADD FORM</button>
+    </div>
+
+    <div class="tiny" id="calcResult">Waiting for input...</div>
+  </div>
+
+  <!-- ADD POSITION -->
+  <div class="panel">
+    <h1 class="sectionTitle">➕ Add Position</h1>
+
+    <div class="row">
+      <div class="field">
+        <label>Ticker</label>
+        <input id="ticker" type="text" placeholder="NVDA"/>
+      </div>
+
+      <div class="field">
+        <label>Shares</label>
+        <input id="shares" type="number" step="1" placeholder="100"/>
+      </div>
+
+      <div class="field">
+        <label>Entry</label>
+        <input id="entry" type="number" step="0.01" placeholder="100"/>
+      </div>
+
+      <div class="field">
+        <label>Stop</label>
+        <input id="stop" type="number" step="0.01" placeholder="95"/>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="field">
+        <label>Current Price (optional)</label>
+        <input id="currentPrice" type="number" step="0.01" placeholder="auto fetch possible"/>
+      </div>
+
+      <div class="field">
+        <label>Trailing Stop % (optional)</label>
+        <input id="trailPct" type="number" step="0.1" placeholder="ex: 8 = 8% trailing"/>
+      </div>
+    </div>
+
+    <div class="btnRow">
+      <button class="primary" onclick="addPosition()">ADD POSITION</button>
+      <button class="good" onclick="refreshPrices()">REFRESH LIVE PRICES</button>
+      <button class="danger" onclick="clearAll()">CLEAR ALL</button>
+    </div>
+
+    <div class="tiny">
+      Trailing stop rule: if enabled, stop updates upward as price rises.
+    </div>
+  </div>
+
+  <!-- POSITIONS TABLE -->
+  <div class="panel">
+    <h1 class="sectionTitle">📌 Open Positions</h1>
+
+    <table>
+      <thead>
+      <tr>
+        <th>Ticker</th>
+        <th>Shares</th>
+        <th>Entry</th>
+        <th>Stop</th>
+        <th>Price</th>
+        <th>Risk $</th>
+        <th>Risk %</th>
+        <th>P/L $</th>
+        <th>P/L %</th>
+        <th></th>
+      </tr>
+      </thead>
+      <tbody id="positionsTable"></tbody>
+    </table>
+
+    <div class="btnRow">
+      <button onclick="exportCSV()">EXPORT CSV</button>
+      <button onclick="showImportBox()">IMPORT CSV</button>
+    </div>
+
+    <div id="importBox" style="display:none;margin-top:12px;">
+      <label style="font-size:11px;color:var(--muted);">Paste CSV Below</label>
+      <textarea id="csvInput" placeholder="ticker,shares,entry,stop,currentPrice,trailPct"></textarea>
+      <div class="btnRow">
+        <button class="primary" onclick="importCSV()">IMPORT NOW</button>
+        <button onclick="hideImportBox()">CANCEL</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RULES -->
+  <div class="panel">
+    <h1 class="sectionTitle">📜 Flanders Rules Reference</h1>
+
+    <div class="rules">
+      <p><strong>R1 — Max Risk per Trade</strong><br/>
+        Tier-based max risk per trade is enforced. Default max = 1.5% (Tier 1–2).
+      </p>
+
+      <p><strong>R2 — Tier Risk Scaling</strong><br/>
+        Tier 1–2 → 1.5% risk<br/>
+        Tier 3–4 → 1.1% risk<br/>
+        Tier 5 → 0.75% risk<br/>
+        Tier 6 → 0.375% risk<br/>
+        Tier 7 → 0%
+      </p>
+
+      <p><strong>Heat Cap (Portfolio Open Risk)</strong><br/>
+        Tier 1–2: 6%<br/>
+        Tier 3–4: 4%<br/>
+        Tier 5–6: 2%<br/>
+        Tier 7: 0%
+      </p>
+
+      <p><strong>Concurrent Positions</strong><br/>
+        Tier 1–2: 4–6 max<br/>
+        Tier 5+: 2–3 max recommended
+      </p>
+
+      <p><strong>Trailing Stop Logic (V2)</strong><br/>
+        If trailing stop % is enabled, stop updates upward when price increases.
+      </p>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const STORAGE_KEY = "flanders_positions_v2";
+  const SETTINGS_KEY = "flanders_settings_v2";
+
+  // -------------------------
+  // Tier rules
+  // -------------------------
+  function getTierSettings(tier){
+    tier = parseInt(tier);
+
+    let riskPerTrade = 0;
+    if(tier === 1 || tier === 2) riskPerTrade = 0.015;
+    else if(tier === 3 || tier === 4) riskPerTrade = 0.011;
+    else if(tier === 5) riskPerTrade = 0.0075;
+    else if(tier === 6) riskPerTrade = 0.00375;
+    else if(tier === 7) riskPerTrade = 0.0;
+
+    let heatCap = 0;
+    if(tier === 1 || tier === 2) heatCap = 0.06;
+    else if(tier === 3 || tier === 4) heatCap = 0.04;
+    else if(tier === 5 || tier === 6) heatCap = 0.02;
+    else if(tier === 7) heatCap = 0.0;
+
+    // Concurrent positions
+    let maxPositions = 0;
+    if(tier === 1 || tier === 2) maxPositions = 6;
+    else if(tier === 3 || tier === 4) maxPositions = 5;
+    else if(tier === 5 || tier === 6) maxPositions = 3;
+    else if(tier === 7) maxPositions = 0;
+
+    return { riskPerTrade, heatCap, maxPositions };
+  }
+
+  // -------------------------
+  // Storage
+  // -------------------------
+  function loadPositions(){
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw) return [];
+    try { return JSON.parse(raw); }
+    catch(e){ return []; }
+  }
+
+  function savePositions(pos){
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(pos));
+  }
+
+  function loadSettings(){
+    const raw = localStorage.getItem(SETTINGS_KEY);
+    if(!raw) return null;
+    try { return JSON.parse(raw); }
+    catch(e){ return null; }
+  }
+
+  function saveSettings(settings){
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+  }
+
+  // -------------------------
+  // Formatting
+  // -------------------------
+  function fmtMoney(x){
+    return "$" + Number(x).toLocaleString(undefined, {minimumFractionDigits:2, maximumFractionDigits:2});
+  }
+
+  function fmtPct(x){
+    return (x*100).toFixed(2) + "%";
+  }
+
+  // -------------------------
+  // Heat calculation
+  // -------------------------
+  function calcOpenHeat(positions){
+    return positions.reduce((sum,p)=> sum + p.riskDollar, 0);
+  }
+
+  // -------------------------
+  // Trailing stop update
+  // -------------------------
+  function applyTrailingStop(pos){
+    if(!pos.trailPct || pos.trailPct <= 0) return pos;
+
+    if(!pos.currentPrice || pos.currentPrice <= 0) return pos;
+
+    const trail = pos.trailPct / 100;
+    const trailingStop = pos.currentPrice * (1 - trail);
+
+    // Only ratchet stop upward (never down)
+    if(trailingStop > pos.stop){
+      pos.stop = trailingStop;
+    }
+
+    return pos;
+  }
+
+  // -------------------------
+  // UI Update
+  // -------------------------
+  function updateUI(){
+    const portfolio = parseFloat(document.getElementById("portfolio").value) || 0;
+    const tier = parseInt(document.getElementById("tier").value);
+
+    const overrideMax = document.getElementById("maxPosOverride").value;
+
+    const { riskPerTrade, heatCap, maxPositions } = getTierSettings(tier);
+    const maxPosFinal = overrideMax === "auto" ? maxPositions : parseInt(overrideMax);
+
+    // save settings
+    saveSettings({
+      portfolio,
+      tier,
+      maxPosOverride: overrideMax
+    });
+
+    const positions = loadPositions();
+
+    const openHeatDollar = calcOpenHeat(positions);
+
+    const maxRiskTradeDollar = portfolio * riskPerTrade;
+    const heatCapDollar = portfolio * heatCap;
+    const remaining = heatCapDollar - openHeatDollar;
+
+    document.getElementById("maxRiskTrade").textContent = fmtMoney(maxRiskTradeDollar);
+    document.getElementById("heatCap").textContent = fmtMoney(heatCapDollar);
+    document.getElementById("openHeat").textContent = fmtMoney(openHeatDollar);
+    document.getElementById("remainingHeat").textContent = fmtMoney(Math.max(0, remaining));
+
+    document.getElementById("openHeat").className = "val " + heatColor(openHeatDollar, heatCapDollar);
+    document.getElementById("remainingHeat").className = "val " + (remaining <= 0 ? "red" : "green");
+
+    // Gauge
+    let pct = 0;
+    if(heatCapDollar > 0) pct = openHeatDollar / heatCapDollar;
+    pct = Math.min(1, Math.max(0, pct));
+
+    document.getElementById("gaugePct").textContent = Math.round(pct * 100) + "%";
+
+    const fill = document.getElementById("gaugeFill");
+    fill.style.width = (pct * 100) + "%";
+
+    if(pct < 0.5) fill.style.background = "var(--green)";
+    else if(pct < 0.75) fill.style.background = "var(--amber)";
+    else fill.style.background = "var(--red)";
+
+    // Alerts
+    const alertBox = document.getElementById("heatAlert");
+    alertBox.className = "alert";
+    alertBox.textContent = "";
+
+    if(tier === 7){
+      alertBox.className = "alert danger";
+      alertBox.textContent = "🚫 Tier 7: STOP ALL NEW LONGS. Heat cap is 0%.";
+    } else if(pct >= 1){
+      alertBox.className = "alert danger";
+      alertBox.textContent = "🚨 HEAT CAP REACHED. Do not add new positions.";
+    } else if(pct >= 0.75){
+      alertBox.className = "alert danger";
+      alertBox.textContent = "⚠️ Danger Zone: Above 75% heat. Only A+ setups.";
+    } else if(pct >= 0.50){
+      alertBox.className = "alert warn";
+      alertBox.textContent = "⚠️ Caution: Above 50% heat. Stay selective.";
+    }
+
+    // Concurrent positions warning
+    if(maxPosFinal > 0 && positions.length >= maxPosFinal){
+      alertBox.className = "alert danger";
+      alertBox.textContent =
+        "🚨 MAX POSITIONS REACHED (" + positions.length + "/" + maxPosFinal + "). " +
+        "Do not add more positions.";
+    }
+
+    renderPositionsTable(positions, portfolio);
+  }
+
+  function heatColor(openHeat, cap){
+    if(cap <= 0) return "red";
+    const pct = openHeat / cap;
+    if(pct < 0.5) return "green";
+    if(pct < 0.75) return "amber";
+    return "red";
+  }
+
+  // -------------------------
+  // Table
+  // -------------------------
+  function renderPositionsTable(positions, portfolio){
+    const tbody = document.getElementById("positionsTable");
+    tbody.innerHTML = "";
+
+    if(positions.length === 0){
+      const tr = document.createElement("tr");
+      tr.innerHTML = `<td colspan="10" style="color:var(--muted);padding:14px;">
+        No open positions. Add one above.
+      </td>`;
+      tbody.appendChild(tr);
+      return;
+    }
+
+    positions.forEach((p, idx)=>{
+      const riskPct = portfolio > 0 ? p.riskDollar / portfolio : 0;
+
+      const badgeClass =
+        riskPct < 0.01 ? "pill green" :
+        riskPct < 0.015 ? "pill amber" :
+        "pill red";
+
+      const price = p.currentPrice || 0;
+      const plDollar = price > 0 ? (price - p.entry) * p.shares : 0;
+      const plPct = p.entry > 0 && price > 0 ? (price - p.entry) / p.entry : 0;
+
+      const plClass =
+        plDollar > 0 ? "pill green" :
+        plDollar < 0 ? "pill red" :
+        "pill cyan";
+
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td><strong>${p.ticker}</strong></td>
+        <td>${p.shares}</td>
+        <td>${p.entry.toFixed(2)}</td>
+        <td>${p.stop.toFixed(2)}</td>
+        <td>${price > 0 ? price.toFixed(2) : "-"}</td>
+        <td>${fmtMoney(p.riskDollar)}</td>
+        <td><span class="${badgeClass}">${fmtPct(riskPct)}</span></td>
+        <td><span class="${plClass}">${price > 0 ? fmtMoney(plDollar) : "-"}</span></td>
+        <td><span class="${plClass}">${price > 0 ? fmtPct(plPct) : "-"}</span></td>
+        <td><button onclick="removePosition(${idx})" style="padding:8px;border-radius:10px;">X</button></td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  // -------------------------
+  // Add Position
+  // -------------------------
+  function addPosition(){
+    const portfolio = parseFloat(document.getElementById("portfolio").value) || 0;
+    const tier = parseInt(document.getElementById("tier").value);
+
+    const overrideMax = document.getElementById("maxPosOverride").value;
+    const { riskPerTrade, heatCap, maxPositions } = getTierSettings(tier);
+    const maxPosFinal = overrideMax === "auto" ? maxPositions : parseInt(overrideMax);
+
+    if(portfolio <= 0){
+      alert("Set portfolio value first.");
+      return;
+    }
+
+    if(tier === 7){
+      alert("Tier 7 rule: STOP ALL NEW LONGS.");
+      return;
+    }
+
+    const ticker = document.getElementById("ticker").value.trim().toUpperCase();
+    const shares = parseFloat(document.getElementById("shares").value);
+    const entry = parseFloat(document.getElementById("entry").value);
+    const stop = parseFloat(document.getElementById("stop").value);
+
+    const currentPrice = parseFloat(document.getElementById("currentPrice").value) || 0;
+    const trailPct = parseFloat(document.getElementById("trailPct").value) || 0;
+
+    if(!ticker || !shares || !entry || !stop){
+      alert("Fill in ticker/shares/entry/stop.");
+      return;
+    }
+
+    if(entry <= stop){
+      alert("Entry must be ABOVE stop for a long position.");
+      return;
+    }
+
+    const positions = loadPositions();
+
+    // Concurrent positions enforcement
+    if(maxPosFinal > 0 && positions.length >= maxPosFinal){
+      alert("🚨 Max concurrent positions reached (" + positions.length + "/" + maxPosFinal + ").");
+      return;
+    }
+
+    let riskDollar = (entry - stop) * shares;
+    let riskPct = riskDollar / portfolio;
+
+    const maxRiskTradeDollar = portfolio * riskPerTrade;
+    const heatCapDollar = portfolio * heatCap;
+
+    const currentHeat = calcOpenHeat(positions);
+    const newHeat = currentHeat + riskDollar;
+
+    if(riskDollar > maxRiskTradeDollar){
+      alert(
+        "🚫 Trade Risk Breach:\n\n" +
+        "This trade risks " + fmtMoney(riskDollar) + " (" + fmtPct(riskPct) + ")\n" +
+        "Max allowed per trade: " + fmtMoney(maxRiskTradeDollar) + "\n\n" +
+        "Reduce shares or tighten stop."
+      );
+      return;
+    }
+
+    if(newHeat > heatCapDollar){
+      alert(
+        "🚨 Heat Cap Breach:\n\n" +
+        "Current Heat: " + fmtMoney(currentHeat) + "\n" +
+        "This Trade Adds: " + fmtMoney(riskDollar) + "\n" +
+        "New Heat: " + fmtMoney(newHeat) + "\n\n" +
+        "Heat Cap: " + fmtMoney(heatCapDollar)
+      );
+      return;
+    }
+
+    const pos = {
+      ticker,
+      shares,
+      entry,
+      stop,
+      currentPrice,
+      trailPct,
+      riskDollar
+    };
+
+    // apply trailing stop immediately if price exists
+    applyTrailingStop(pos);
+
+    // recalc risk after stop ratchet
+    pos.riskDollar = (pos.entry - pos.stop) * pos.shares;
+
+    positions.push(pos);
+    savePositions(positions);
+
+    document.getElementById("ticker").value = "";
+    document.getElementById("shares").value = "";
+    document.getElementById("entry").value = "";
+    document.getElementById("stop").value = "";
+    document.getElementById("currentPrice").value = "";
+    document.getElementById("trailPct").value = "";
+
+    updateUI();
+  }
+
+  function removePosition(index){
+    const positions = loadPositions();
+    positions.splice(index, 1);
+    savePositions(positions);
+    updateUI();
+  }
+
+  function clearAll(){
+    if(confirm("Clear all open positions?")){
+      localStorage.removeItem(STORAGE_KEY);
+      updateUI();
+    }
+  }
+
+  // -------------------------
+  // Position sizing calculator
+  // -------------------------
+  function calcShares(){
+    const portfolio = parseFloat(document.getElementById("portfolio").value) || 0;
+    const tier = parseInt(document.getElementById("tier").value);
+    const { riskPerTrade } = getTierSettings(tier);
+
+    const entry = parseFloat(document.getElementById("calcEntry").value);
+    const stop = parseFloat(document.getElementById("calcStop").value);
+    const riskOverride = parseFloat(document.getElementById("calcRiskPct").value);
+
+    if(portfolio <= 0){
+      alert("Set portfolio value first.");
+      return;
+    }
+
+    if(!entry || !stop){
+      alert("Enter entry and stop.");
+      return;
+    }
+
+    if(entry <= stop){
+      alert("Entry must be above stop.");
+      return;
+    }
+
+    const riskPct = isNaN(riskOverride) ? riskPerTrade : (riskOverride / 100);
+
+    const maxRiskDollar = portfolio * riskPct;
+    const riskPerShare = entry - stop;
+    const shares = Math.floor(maxRiskDollar / riskPerShare);
+
+    const calcRiskDollar = shares * riskPerShare;
+
+    document.getElementById("calcResult").innerHTML =
+      `Max Risk Allowed: <span class="pill cyan">${fmtMoney(maxRiskDollar)}</span> · ` +
+      `Risk/Share: <span class="pill cyan">${riskPerShare.toFixed(2)}</span> · ` +
+      `Suggested Shares: <span class="pill green">${shares}</span> · ` +
+      `Actual Risk: <span class="pill amber">${fmtMoney(calcRiskDollar)}</span>`;
+  }
+
+  function copyCalcToAdd(){
+    const t = document.getElementById("calcTicker").value.trim().toUpperCase();
+    const entry = document.getElementById("calcEntry").value;
+    const stop = document.getElementById("calcStop").value;
+
+    if(t) document.getElementById("ticker").value = t;
+    if(entry) document.getElementById("entry").value = entry;
+    if(stop) document.getElementById("stop").value = stop;
+
+    alert("Copied calculator inputs into Add Position form. Now input shares.");
+  }
+
+  // -------------------------
+  // CSV Export/Import
+  // -------------------------
+  function exportCSV(){
+    const positions = loadPositions();
+
+    const header = "ticker,shares,entry,stop,currentPrice,trailPct\n";
+    const rows = positions.map(p =>
+      `${p.ticker},${p.shares},${p.entry},${p.stop},${p.currentPrice || ""},${p.trailPct || ""}`
+    ).join("\n");
+
+    const csv = header + rows;
+    const blob = new Blob([csv], { type: "text/csv" });
+
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "flanders_positions.csv";
+    a.click();
+
+    URL.revokeObjectURL(url);
+  }
+
+  function showImportBox(){
+    document.getElementById("importBox").style.display = "block";
+  }
+
+  function hideImportBox(){
+    document.getElementById("importBox").style.display = "none";
+  }
+
+  function importCSV(){
+    const text = document.getElementById("csvInput").value.trim();
+    if(!text){
+      alert("Paste CSV first.");
+      return;
+    }
+
+    const lines = text.split("\n").map(x=>x.trim()).filter(x=>x.length > 0);
+    if(lines.length < 2){
+      alert("CSV must have header + at least 1 row.");
+      return;
+    }
+
+    const positions = [];
+    for(let i=1; i<lines.length; i++){
+      const parts = lines[i].split(",").map(x=>x.trim());
+
+      const ticker = (parts[0] || "").toUpperCase();
+      const shares = parseFloat(parts[1]);
+      const entry = parseFloat(parts[2]);
+      const stop = parseFloat(parts[3]);
+      const currentPrice = parseFloat(parts[4]) || 0;
+      const trailPct = parseFloat(parts[5]) || 0;
+
+      if(!ticker || !shares || !entry || !stop) continue;
+
+      const riskDollar = (entry - stop) * shares;
+
+      positions.push({
+        ticker,
+        shares,
+        entry,
+        stop,
+        currentPrice,
+        trailPct,
+        riskDollar
+      });
+    }
+
+    savePositions(positions);
+    document.getElementById("csvInput").value = "";
+    hideImportBox();
+    updateUI();
+    alert("Imported CSV successfully.");
+  }
+
+  // -------------------------
+  // Live price integration (Stooq)
+  // -------------------------
+  async function fetchPriceStooq(ticker){
+    // Stooq uses format like aapl.us, tsla.us
+    // We'll attempt ticker.us by default.
+    const symbol = ticker.toLowerCase() + ".us";
+    const url = `https://stooq.com/q/l/?s=${symbol}&f=sd2t2ohlcv&h&e=csv`;
+
+    try{
+      const res = await fetch(url);
+      const text = await res.text();
+
+      const lines = text.split("\n");
+      if(lines.length < 2) return null;
+
+      const row = lines[1].split(",");
+      const close = parseFloat(row[6]);
+
+      if(isNaN(close)) return null;
+      return close;
+    }catch(e){
+      return null;
+    }
+  }
+
+  async function refreshPrices(){
+    const positions = loadPositions();
+    if(positions.length === 0){
+      alert("No positions to refresh.");
+      return;
+    }
+
+    alert("Fetching live prices... (free source, may take a few seconds)");
+
+    for(let p of positions){
+      const price = await fetchPriceStooq(p.ticker);
+      if(price){
+        p.currentPrice = price;
+        applyTrailingStop(p);
+        p.riskDollar = (p.entry - p.stop) * p.shares;
+      }
+    }
+
+    savePositions(positions);
+    updateUI();
+  }
+
+  // -------------------------
+  // Init
+  // -------------------------
+  document.getElementById("portfolio").addEventListener("input", updateUI);
+  document.getElementById("tier").addEventListener("change", updateUI);
+  document.getElementById("maxPosOverride").addEventListener("change", updateUI);
+
+  window.onload = function(){
+    const saved = loadSettings();
+
+    if(saved){
+      document.getElementById("portfolio").value = saved.portfolio || 100000;
+      document.getElementById("tier").value = saved.tier || 2;
+      document.getElementById("maxPosOverride").value = saved.maxPosOverride || "auto";
+    } else {
+      document.getElementById("portfolio").value = 100000;
+      document.getElementById("tier").value = 2;
+      document.getElementById("maxPosOverride").value = "auto";
+    }
+
+    updateUI();
+  };
+</script>
+
+</body>
+</html>
